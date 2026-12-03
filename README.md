@@ -257,7 +257,7 @@ thread GTK                                         thread "services" (tokio)
 
 ```bash
 cargo test                 # servidor e tools contra uma aba simulada
-node --test tests/         # runtime da página contra uma Plugin API simulada
+node --test tests/*.test.mjs         # runtime da página contra uma Plugin API simulada
 RUST_LOG=figrust=debug cargo run --release
 ```
 

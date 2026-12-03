@@ -69,7 +69,7 @@ assets = [
 ]
 
 [package.metadata.generate-rpm.requires]
-webkit2gtk4.1 = "*"
+"webkit2gtk4.1" = "*"
 gtk3 = "*"
 libsoup3 = "*"
 fontconfig = "*"
