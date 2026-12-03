@@ -148,6 +148,7 @@ impl App {
         }
 
         app.window.show_all();
+        super::icon::install(&app.window);
         app
     }
 

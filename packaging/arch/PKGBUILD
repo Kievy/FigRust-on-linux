@@ -1,6 +1,6 @@
 # Maintainer: Kievy <53382925+Kievy@users.noreply.github.com>
 pkgname=figrust
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Native Figma client for Linux (GTK + WebKitGTK, no Electron) with a built-in MCP server"
 arch=('x86_64')

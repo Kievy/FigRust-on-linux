@@ -239,6 +239,10 @@ thread GTK                                         thread "services" (tokio)
   `https://figmadaemon.com:44960`, e no Chromium em `http://127.0.0.1:44950`. O WebKitGTK não
   alcança nenhum dos dois a partir de uma página https, então um script na página encaminha essas
   chamadas para o app, que fala com o próprio helper.
+- **Ícone:** o repositório traz um ícone próprio, porque o logo do Figma é marca registrada e
+  não é redistribuído aqui. Na primeira execução, o app baixa o ícone que o próprio figma.com
+  publica e o instala só para o seu usuário (`~/.local/share/icons`), então o menu e a janela
+  passam a mostrar o logo do Figma.
 - **Login:** usa o fluxo `app_auth` do figma.com, o mesmo dos apps desktop. O app pede uma
   autorização, você aprova no navegador, e o segredo devolvido em `figma://app_auth/redeem` é
   trocado pela sessão dentro do app.

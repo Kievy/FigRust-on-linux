@@ -74,6 +74,13 @@ fn start_services(settings: &Settings, bridge: Bridge) {
 /// Make `figma://` links (the browser sign-in callback, "Open in app") reach
 /// this binary. Only when no other app owns the scheme, or it is already ours:
 /// never take it over from another installed Figma client.
+/// A desktop entry installed system-wide (XDG_DATA_DIRS), not in ~/.local.
+fn system_desktop_entry(id: &str) -> bool {
+    let dirs = std::env::var("XDG_DATA_DIRS").unwrap_or_default();
+    let dirs = if dirs.is_empty() { "/usr/local/share:/usr/share".to_string() } else { dirs };
+    dirs.split(':').filter(|d| !d.is_empty()).any(|d| std::path::Path::new(d).join("applications").join(id).is_file())
+}
+
 fn ensure_url_handler() {
     const DESKTOP_ID: &str = "io.github.figrust.FigRust.desktop";
     let current = std::process::Command::new("xdg-mime")
@@ -83,6 +90,14 @@ fn ensure_url_handler() {
         .unwrap_or_default();
     if !current.is_empty() && current != DESKTOP_ID {
         log::warn!("figma:// links open {current}, not FigRust; browser sign-in will land there");
+        return;
+    }
+    // Installed from a package (.deb/.rpm/Arch): the system entry is the
+    // handler. A copy in ~/.local would shadow it, so only set the default.
+    if system_desktop_entry(DESKTOP_ID) {
+        if current.is_empty() {
+            let _ = std::process::Command::new("xdg-mime").args(["default", DESKTOP_ID, "x-scheme-handler/figma"]).status();
+        }
         return;
     }
     let Some(apps) = dirs::data_dir().map(|d| d.join("applications")) else { return };
@@ -106,7 +121,7 @@ fn ensure_url_handler() {
         return;
     }
     let entry = format!(
-        "[Desktop Entry]\nName=Figma (FigRust)\nComment=Figma for Linux\nExec={exec_field} %U\nIcon=figrust\nTerminal=false\nType=Application\nCategories=Graphics;2DGraphics;VectorGraphics;\nMimeType=x-scheme-handler/figma;\nStartupWMClass=io.github.figrust.FigRust\nNoDisplay=true\n"
+        "[Desktop Entry]\nName=Figma (FigRust)\nComment=Figma for Linux\nExec={exec_field} %U\nIcon=figrust\nTerminal=false\nType=Application\nCategories=Graphics;2DGraphics;VectorGraphics;\nMimeType=x-scheme-handler/figma;\nStartupWMClass=io.github.figrust.FigRust\n"
     );
     if std::fs::create_dir_all(&apps).and_then(|_| std::fs::write(&path, entry)).is_err() {
         return;
