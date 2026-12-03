@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Figma (FigRust)
+GenericName=Design Tool
+Comment=Figma for Linux — native GTK/WebKit client with a built-in MCP server
+Exec=figrust %U
+Icon=figrust
+Terminal=false
+Type=Application
+Categories=Graphics;Development;
+MimeType=x-scheme-handler/figma;
+StartupWMClass=io.github.figrust.FigRust
+StartupNotify=true

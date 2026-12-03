@@ -1,0 +1,12 @@
+/target
+
+# Never commit local state: logins, cookies, settings, secrets.
+*.sqlite
+*.sqlite-journal
+settings.json
+.env
+.env.*
+*.pem
+*.key
+/webkit/
+.claude/
