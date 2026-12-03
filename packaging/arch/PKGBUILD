@@ -1,0 +1,43 @@
+# Maintainer: Kievy <53382925+Kievy@users.noreply.github.com>
+pkgname=figrust
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Native Figma client for Linux (GTK + WebKitGTK, no Electron) with a built-in MCP server"
+arch=('x86_64')
+url="https://github.com/Kievy/FigRust-on-linux"
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3' 'libsoup3' 'glib2' 'cairo' 'fontconfig' 'xdg-utils')
+makedepends=('cargo')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+_srcdir() { echo "FigRust-on-linux-$pkgver"; }
+
+prepare() {
+  cd "$(_srcdir)"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$(_srcdir)"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "$(_srcdir)"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --release
+}
+
+package() {
+  cd "$(_srcdir)"
+  install -Dm755 target/release/figrust "$pkgdir/usr/bin/figrust"
+  install -Dm644 packaging/io.github.figrust.FigRust.desktop "$pkgdir/usr/share/applications/io.github.figrust.FigRust.desktop"
+  install -Dm644 packaging/figrust.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/figrust.svg"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

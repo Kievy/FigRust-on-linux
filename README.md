@@ -44,7 +44,25 @@ de uma janela GTK nativa:
 
 ## Instalação
 
-### 1. Dependências
+### Pacotes prontos
+
+Baixe na página de [**Releases**](https://github.com/Kievy/FigRust-on-linux/releases/latest):
+
+| Distro | Arquivo | Como instalar |
+|---|---|---|
+| Debian / Ubuntu 22.04+ | `figrust_*_amd64.deb` | `sudo apt install ./figrust_*_amd64.deb` |
+| Fedora / openSUSE | `figrust-*.x86_64.rpm` | `sudo dnf install ./figrust-*.x86_64.rpm` |
+| Arch / Manjaro | `figrust-*-x86_64.pkg.tar.zst` | `sudo pacman -U figrust-*.pkg.tar.zst` (ou use o `PKGBUILD`) |
+| Qualquer distro | `FigRust-*-x86_64.AppImage` | `chmod +x FigRust-*.AppImage && ./FigRust-*.AppImage` |
+
+O AppImage usa o WebKitGTK do sistema, então instale `webkit2gtk-4.1` antes
+(Debian/Ubuntu: `libwebkit2gtk-4.1-0`; Fedora: `webkit2gtk4.1`). Os pacotes `.deb`, `.rpm` e
+Arch já puxam essa dependência sozinhos. O `SHA256SUMS.txt` da release confere a integridade
+dos arquivos.
+
+### Compilar do código
+
+#### 1. Dependências
 
 <details open>
 <summary><b>Arch / Manjaro / Omarchy</b></summary>
@@ -72,7 +90,7 @@ sudo dnf install cargo gcc webkit2gtk4.1-devel gtk3-devel libsoup3-devel
 
 Rust 1.85 ou mais novo (edition 2024). Use `rustup update` se a versão da distro for antiga.
 
-### 2. Compilar e instalar
+#### 2. Compilar e instalar
 
 ```bash
 git clone https://github.com/Kievy/FigRust-on-linux.git
@@ -263,7 +281,8 @@ src/
 - [ ] Editor em abas que ainda não foram exibidas (tools em segundo plano desde o início)
 - [ ] Plugins locais em desenvolvimento (importar pelo manifest)
 - [ ] Tela de configurações dentro do app
-- [ ] Pacotes: AUR, Flatpak, AppImage
+- [x] Pacotes: .deb, .rpm, Arch, AppImage (GitHub Actions)
+- [ ] Publicar no AUR e Flatpak
 
 Contribuições são bem-vindas: abra uma issue ou um PR. Todo o código é original e sob MIT; não
 copie código de projetos com licença incompatível (por exemplo, GPL).

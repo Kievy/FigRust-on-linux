@@ -1,0 +1,107 @@
+name: Release
+
+# Push a tag like v0.1.0 to build every package and publish a GitHub release.
+# "Run workflow" (manual) builds the same packages as artifacts, without a release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Ubuntu 22.04 keeps glibc old enough for most distros still in support.
+  deb-appimage:
+    name: .deb + AppImage
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev desktop-file-utils
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release --locked
+      - name: Test
+        run: cargo test --release --locked
+      - name: .deb
+        run: |
+          cargo install cargo-deb --locked
+          mkdir -p dist
+          cargo deb --no-build --output dist/
+      - name: AppImage
+        run: packaging/appimage/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-appimage
+          path: dist/*
+
+  rpm:
+    name: .rpm (Fedora)
+    runs-on: ubuntu-latest
+    container: fedora:42
+    steps:
+      - name: System libraries
+        run: dnf install -y gcc cargo rust git webkit2gtk4.1-devel gtk3-devel libsoup3-devel
+      - uses: actions/checkout@v4
+      - name: Build
+        run: cargo build --release --locked
+      - name: .rpm
+        run: |
+          cargo install cargo-generate-rpm --locked
+          mkdir -p dist
+          cargo generate-rpm --output dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: dist/*
+
+  arch:
+    name: Arch package
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: System libraries
+        run: pacman -Syu --noconfirm --needed git rust webkit2gtk-4.1 gtk3 libsoup3 glib2 cairo fontconfig xdg-utils
+      - uses: actions/checkout@v4
+      - name: makepkg
+        run: |
+          git config --global --add safe.directory "$PWD"
+          ver=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          sed -i "s/^pkgver=.*/pkgver=$ver/" packaging/arch/PKGBUILD
+          # Build from this checkout: makepkg uses the tarball if it is already there.
+          git archive --format=tar.gz --prefix="FigRust-on-linux-$ver/" -o "packaging/arch/figrust-$ver.tar.gz" HEAD
+          useradd -m builder
+          chown -R builder packaging/arch
+          su builder -c "cd packaging/arch && makepkg -f --noconfirm"
+          mkdir -p dist
+          cp packaging/arch/*.pkg.tar.zst packaging/arch/PKGBUILD dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch
+          path: dist/*
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deb-appimage, rpm, arch]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" --title "FigRust $GITHUB_REF_NAME" --generate-notes

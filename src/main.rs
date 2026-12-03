@@ -87,7 +87,15 @@ fn ensure_url_handler() {
     }
     let Some(apps) = dirs::data_dir().map(|d| d.join("applications")) else { return };
     let path = apps.join(DESKTOP_ID);
-    let Ok(exe) = std::env::current_exe() else { return };
+    // Inside an AppImage the binary lives in a mount that changes every run;
+    // $APPIMAGE is the stable path to the image itself.
+    let exe = match std::env::var_os("APPIMAGE").map(std::path::PathBuf::from).filter(|p| p.is_file()) {
+        Some(p) => p,
+        None => match std::env::current_exe() {
+            Ok(p) => p,
+            Err(_) => return,
+        },
+    };
     let exec = exe.display().to_string();
     // xdg-open's generic mode does not unquote Exec, so quote only when needed.
     let exec_field = if exec.contains(' ') { format!("\"{exec}\"") } else { exec.clone() };
@@ -98,7 +106,7 @@ fn ensure_url_handler() {
         return;
     }
     let entry = format!(
-        "[Desktop Entry]\nName=Figma (FigRust)\nComment=Figma for Linux\nExec={exec_field} %U\nIcon=figrust\nTerminal=false\nType=Application\nCategories=Graphics;Development;\nMimeType=x-scheme-handler/figma;\nStartupWMClass=io.github.figrust.FigRust\nNoDisplay=true\n"
+        "[Desktop Entry]\nName=Figma (FigRust)\nComment=Figma for Linux\nExec={exec_field} %U\nIcon=figrust\nTerminal=false\nType=Application\nCategories=Graphics;2DGraphics;VectorGraphics;\nMimeType=x-scheme-handler/figma;\nStartupWMClass=io.github.figrust.FigRust\nNoDisplay=true\n"
     );
     if std::fs::create_dir_all(&apps).and_then(|_| std::fs::write(&path, entry)).is_err() {
         return;

@@ -35,3 +35,42 @@ cairo-rs = { version = "0.22", features = ["png"] }
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# ── packaging (used by the release workflow) ────────────────────────────────
+
+[package.metadata.deb]
+name = "figrust"
+maintainer = "Kievy <53382925+Kievy@users.noreply.github.com>"
+copyright = "FigRust contributors"
+section = "graphics"
+priority = "optional"
+extended-description = """\
+Native Figma desktop client for Linux, written in Rust on GTK and the system \
+WebKitGTK (no Electron). Includes a local MCP server so AI agents can read and \
+edit the open file, local font support and sign-in through the system browser."""
+depends = "$auto, fontconfig, xdg-utils"
+assets = [
+    ["target/release/figrust", "usr/bin/", "755"],
+    ["packaging/io.github.figrust.FigRust.desktop", "usr/share/applications/", "644"],
+    ["packaging/figrust.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["README.md", "usr/share/doc/figrust/", "644"],
+]
+
+[package.metadata.generate-rpm]
+name = "figrust"
+summary = "Native Figma client for Linux with a built-in MCP server"
+license = "MIT"
+assets = [
+    { source = "target/release/figrust", dest = "/usr/bin/figrust", mode = "755" },
+    { source = "packaging/io.github.figrust.FigRust.desktop", dest = "/usr/share/applications/io.github.figrust.FigRust.desktop", mode = "644" },
+    { source = "packaging/figrust.svg", dest = "/usr/share/icons/hicolor/scalable/apps/figrust.svg", mode = "644" },
+    { source = "README.md", dest = "/usr/share/doc/figrust/README.md", mode = "644", doc = true },
+    { source = "LICENSE", dest = "/usr/share/licenses/figrust/LICENSE", mode = "644" },
+]
+
+[package.metadata.generate-rpm.requires]
+webkit2gtk4.1 = "*"
+gtk3 = "*"
+libsoup3 = "*"
+fontconfig = "*"
+xdg-utils = "*"
